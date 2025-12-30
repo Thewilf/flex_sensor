@@ -1,0 +1,1659 @@
+ARM GAS  /tmp/ccG47625.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"adc_read.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.ADC_CommonInit,"ax",%progbits
+  17              		.align	1
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu fpv5-d16
+  24              	ADC_CommonInit:
+  25              	.LVL0:
+  26              	.LFB141:
+  27              		.file 1 "app/adc_read.c"
+   1:app/adc_read.c **** /*
+   2:app/adc_read.c **** adc_read.c
+   3:app/adc_read.c **** phronomorphz
+   4:app/adc_read.c **** */
+   5:app/adc_read.c **** 
+   6:app/adc_read.c **** #include "adc_read.h"
+   7:app/adc_read.c **** #include <string.h>
+   8:app/adc_read.c **** 
+   9:app/adc_read.c **** /* ADC handles */
+  10:app/adc_read.c **** static ADC_HandleTypeDef hadc1;
+  11:app/adc_read.c **** static ADC_HandleTypeDef hadc2;
+  12:app/adc_read.c **** 
+  13:app/adc_read.c **** /* Stored channel configs (caller must ensure GPIO pins are configured as analog) */
+  14:app/adc_read.c **** #define MAX_ADC_CHANNELS 16
+  15:app/adc_read.c **** static uint32_t adc1_channels[MAX_ADC_CHANNELS];
+  16:app/adc_read.c **** static uint8_t  adc1_num_channels = 0;
+  17:app/adc_read.c **** 
+  18:app/adc_read.c **** static uint32_t adc2_channels[MAX_ADC_CHANNELS];
+  19:app/adc_read.c **** static uint8_t  adc2_num_channels = 0;
+  20:app/adc_read.c **** 
+  21:app/adc_read.c **** /* Internal helper: init common ADC parameters */
+  22:app/adc_read.c **** static void ADC_CommonInit(ADC_HandleTypeDef *hadc, ADC_TypeDef *instance)
+  23:app/adc_read.c **** {
+  28              		.loc 1 23 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+  24:app/adc_read.c ****     hadc->Instance                   = instance;
+  33              		.loc 1 24 5 view .LVU1
+  34              		.loc 1 24 38 is_stmt 0 view .LVU2
+ARM GAS  /tmp/ccG47625.s 			page 2
+
+
+  35 0000 0160     		str	r1, [r0]
+  25:app/adc_read.c ****     hadc->Init.ClockPrescaler        = ADC_CLOCK_SYNC_PCLK_DIV4;
+  36              		.loc 1 25 5 is_stmt 1 view .LVU3
+  37              		.loc 1 25 38 is_stmt 0 view .LVU4
+  38 0002 4FF48033 		mov	r3, #65536
+  39 0006 4360     		str	r3, [r0, #4]
+  26:app/adc_read.c ****     hadc->Init.Resolution            = ADC_RESOLUTION_12B;
+  40              		.loc 1 26 5 is_stmt 1 view .LVU5
+  41              		.loc 1 26 38 is_stmt 0 view .LVU6
+  42 0008 0023     		movs	r3, #0
+  43 000a 8360     		str	r3, [r0, #8]
+  27:app/adc_read.c ****     hadc->Init.ScanConvMode          = DISABLE; /* may be overridden by caller */
+  44              		.loc 1 27 5 is_stmt 1 view .LVU7
+  45              		.loc 1 27 38 is_stmt 0 view .LVU8
+  46 000c 0361     		str	r3, [r0, #16]
+  28:app/adc_read.c ****     hadc->Init.ContinuousConvMode    = DISABLE;
+  47              		.loc 1 28 5 is_stmt 1 view .LVU9
+  48              		.loc 1 28 38 is_stmt 0 view .LVU10
+  49 000e 8361     		str	r3, [r0, #24]
+  29:app/adc_read.c ****     hadc->Init.DiscontinuousConvMode = DISABLE;
+  50              		.loc 1 29 5 is_stmt 1 view .LVU11
+  51              		.loc 1 29 38 is_stmt 0 view .LVU12
+  52 0010 80F82030 		strb	r3, [r0, #32]
+  30:app/adc_read.c ****     hadc->Init.ExternalTrigConvEdge  = ADC_EXTERNALTRIGCONVEDGE_NONE;
+  53              		.loc 1 30 5 is_stmt 1 view .LVU13
+  54              		.loc 1 30 38 is_stmt 0 view .LVU14
+  55 0014 C362     		str	r3, [r0, #44]
+  31:app/adc_read.c ****     hadc->Init.ExternalTrigConv      = ADC_SOFTWARE_START;
+  56              		.loc 1 31 5 is_stmt 1 view .LVU15
+  57              		.loc 1 31 38 is_stmt 0 view .LVU16
+  58 0016 044A     		ldr	r2, .L2
+  59 0018 8262     		str	r2, [r0, #40]
+  32:app/adc_read.c ****     hadc->Init.DataAlign             = ADC_DATAALIGN_RIGHT;
+  60              		.loc 1 32 5 is_stmt 1 view .LVU17
+  61              		.loc 1 32 38 is_stmt 0 view .LVU18
+  62 001a C360     		str	r3, [r0, #12]
+  33:app/adc_read.c ****     hadc->Init.NbrOfConversion       = 1; /* may be overridden */
+  63              		.loc 1 33 5 is_stmt 1 view .LVU19
+  64              		.loc 1 33 38 is_stmt 0 view .LVU20
+  65 001c 0122     		movs	r2, #1
+  66 001e C261     		str	r2, [r0, #28]
+  34:app/adc_read.c ****     hadc->Init.DMAContinuousRequests = DISABLE;
+  67              		.loc 1 34 5 is_stmt 1 view .LVU21
+  68              		.loc 1 34 38 is_stmt 0 view .LVU22
+  69 0020 80F83030 		strb	r3, [r0, #48]
+  35:app/adc_read.c ****     hadc->Init.EOCSelection          = ADC_EOC_SINGLE_CONV;
+  70              		.loc 1 35 5 is_stmt 1 view .LVU23
+  71              		.loc 1 35 38 is_stmt 0 view .LVU24
+  72 0024 4261     		str	r2, [r0, #20]
+  36:app/adc_read.c **** }
+  73              		.loc 1 36 1 view .LVU25
+  74 0026 7047     		bx	lr
+  75              	.L3:
+  76              		.align	2
+  77              	.L2:
+  78 0028 0100000F 		.word	251658241
+  79              		.cfi_endproc
+ARM GAS  /tmp/ccG47625.s 			page 3
+
+
+  80              	.LFE141:
+  82              		.section	.text.ADC_ConfigChannels,"ax",%progbits
+  83              		.align	1
+  84              		.syntax unified
+  85              		.thumb
+  86              		.thumb_func
+  87              		.fpu fpv5-d16
+  89              	ADC_ConfigChannels:
+  90              	.LVL1:
+  91              	.LFB142:
+  37:app/adc_read.c **** 
+  38:app/adc_read.c **** /* Configure channel ranks for a given ADC handle using channels[] */
+  39:app/adc_read.c **** static HAL_StatusTypeDef ADC_ConfigChannels(ADC_HandleTypeDef *hadc,
+  40:app/adc_read.c ****                                             const uint32_t *channels,
+  41:app/adc_read.c ****                                             uint8_t num_channels)
+  42:app/adc_read.c **** {
+  92              		.loc 1 42 1 is_stmt 1 view -0
+  93              		.cfi_startproc
+  94              		@ args = 0, pretend = 0, frame = 16
+  95              		@ frame_needed = 0, uses_anonymous_args = 0
+  96              		.loc 1 42 1 is_stmt 0 view .LVU27
+  97 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+  98              	.LCFI0:
+  99              		.cfi_def_cfa_offset 20
+ 100              		.cfi_offset 4, -20
+ 101              		.cfi_offset 5, -16
+ 102              		.cfi_offset 6, -12
+ 103              		.cfi_offset 7, -8
+ 104              		.cfi_offset 14, -4
+ 105 0002 85B0     		sub	sp, sp, #20
+ 106              	.LCFI1:
+ 107              		.cfi_def_cfa_offset 40
+ 108 0004 0746     		mov	r7, r0
+ 109 0006 0E46     		mov	r6, r1
+ 110 0008 1546     		mov	r5, r2
+  43:app/adc_read.c ****     ADC_ChannelConfTypeDef sConfig = {0};
+ 111              		.loc 1 43 5 is_stmt 1 view .LVU28
+ 112              		.loc 1 43 28 is_stmt 0 view .LVU29
+ 113 000a 0023     		movs	r3, #0
+ 114 000c 0093     		str	r3, [sp]
+ 115 000e 0193     		str	r3, [sp, #4]
+ 116 0010 0293     		str	r3, [sp, #8]
+ 117 0012 0393     		str	r3, [sp, #12]
+  44:app/adc_read.c ****     HAL_StatusTypeDef status = HAL_OK;
+ 118              		.loc 1 44 5 is_stmt 1 view .LVU30
+ 119              	.LVL2:
+  45:app/adc_read.c **** 
+  46:app/adc_read.c ****     for (uint8_t i = 0; i < num_channels; ++i) {
+ 120              		.loc 1 46 5 view .LVU31
+ 121              	.LBB2:
+ 122              		.loc 1 46 10 view .LVU32
+ 123              		.loc 1 46 18 is_stmt 0 view .LVU33
+ 124 0014 1C46     		mov	r4, r3
+ 125              		.loc 1 46 5 view .LVU34
+ 126 0016 01E0     		b	.L5
+ 127              	.LVL3:
+ 128              	.L9:
+ARM GAS  /tmp/ccG47625.s 			page 4
+
+
+ 129              		.loc 1 46 43 is_stmt 1 discriminator 2 view .LVU35
+ 130 0018 0134     		adds	r4, r4, #1
+ 131              	.LVL4:
+ 132              		.loc 1 46 43 is_stmt 0 discriminator 2 view .LVU36
+ 133 001a E4B2     		uxtb	r4, r4
+ 134              	.LVL5:
+ 135              	.L5:
+ 136              		.loc 1 46 25 is_stmt 1 discriminator 1 view .LVU37
+ 137              		.loc 1 46 5 is_stmt 0 discriminator 1 view .LVU38
+ 138 001c AC42     		cmp	r4, r5
+ 139 001e 0FD2     		bcs	.L6
+  47:app/adc_read.c ****         sConfig.Channel = channels[i];
+ 140              		.loc 1 47 9 is_stmt 1 view .LVU39
+ 141              		.loc 1 47 35 is_stmt 0 view .LVU40
+ 142 0020 56F82430 		ldr	r3, [r6, r4, lsl #2]
+ 143              	.LVL6:
+ 144              		.loc 1 47 25 view .LVU41
+ 145 0024 0093     		str	r3, [sp]
+  48:app/adc_read.c ****         sConfig.Rank = i + 1;
+ 146              		.loc 1 48 9 is_stmt 1 view .LVU42
+ 147              		.loc 1 48 26 is_stmt 0 view .LVU43
+ 148 0026 631C     		adds	r3, r4, #1
+ 149              		.loc 1 48 22 view .LVU44
+ 150 0028 0193     		str	r3, [sp, #4]
+  49:app/adc_read.c ****         sConfig.SamplingTime = ADC_SAMPLETIME_144CYCLES;
+ 151              		.loc 1 49 9 is_stmt 1 view .LVU45
+ 152              		.loc 1 49 30 is_stmt 0 view .LVU46
+ 153 002a 0623     		movs	r3, #6
+ 154 002c 0293     		str	r3, [sp, #8]
+  50:app/adc_read.c ****         sConfig.Offset = 0;
+ 155              		.loc 1 50 9 is_stmt 1 view .LVU47
+ 156              		.loc 1 50 24 is_stmt 0 view .LVU48
+ 157 002e 0023     		movs	r3, #0
+ 158 0030 0393     		str	r3, [sp, #12]
+  51:app/adc_read.c ****         status = HAL_ADC_ConfigChannel(hadc, &sConfig);
+ 159              		.loc 1 51 9 is_stmt 1 view .LVU49
+ 160              		.loc 1 51 18 is_stmt 0 view .LVU50
+ 161 0032 6946     		mov	r1, sp
+ 162 0034 3846     		mov	r0, r7
+ 163 0036 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 164              	.LVL7:
+  52:app/adc_read.c ****         if (status != HAL_OK) return status;
+ 165              		.loc 1 52 9 is_stmt 1 view .LVU51
+ 166              		.loc 1 52 12 is_stmt 0 view .LVU52
+ 167 003a 0346     		mov	r3, r0
+ 168 003c 0028     		cmp	r0, #0
+ 169 003e EBD0     		beq	.L9
+ 170              	.LVL8:
+ 171              	.L6:
+ 172              		.loc 1 52 12 view .LVU53
+ 173              	.LBE2:
+  53:app/adc_read.c ****     }
+  54:app/adc_read.c ****     return status;
+  55:app/adc_read.c **** }
+ 174              		.loc 1 55 1 view .LVU54
+ 175 0040 1846     		mov	r0, r3
+ 176 0042 05B0     		add	sp, sp, #20
+ARM GAS  /tmp/ccG47625.s 			page 5
+
+
+ 177              	.LCFI2:
+ 178              		.cfi_def_cfa_offset 20
+ 179              		@ sp needed
+ 180 0044 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 181              		.loc 1 55 1 view .LVU55
+ 182              		.cfi_endproc
+ 183              	.LFE142:
+ 185              		.section	.text.ADC1_Init,"ax",%progbits
+ 186              		.align	1
+ 187              		.global	ADC1_Init
+ 188              		.syntax unified
+ 189              		.thumb
+ 190              		.thumb_func
+ 191              		.fpu fpv5-d16
+ 193              	ADC1_Init:
+ 194              	.LFB143:
+  56:app/adc_read.c **** 
+  57:app/adc_read.c **** /* ----- ADC1: legacy single-channel init (PA3) ----- */
+  58:app/adc_read.c **** void ADC1_Init(void)
+  59:app/adc_read.c **** {
+ 195              		.loc 1 59 1 is_stmt 1 view -0
+ 196              		.cfi_startproc
+ 197              		@ args = 0, pretend = 0, frame = 48
+ 198              		@ frame_needed = 0, uses_anonymous_args = 0
+ 199 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 200              	.LCFI3:
+ 201              		.cfi_def_cfa_offset 20
+ 202              		.cfi_offset 4, -20
+ 203              		.cfi_offset 5, -16
+ 204              		.cfi_offset 6, -12
+ 205              		.cfi_offset 7, -8
+ 206              		.cfi_offset 14, -4
+ 207 0002 8DB0     		sub	sp, sp, #52
+ 208              	.LCFI4:
+ 209              		.cfi_def_cfa_offset 72
+  60:app/adc_read.c ****     /* Keep the previous PA3 default configuration for backward compatibility */
+  61:app/adc_read.c ****     __HAL_RCC_ADC1_CLK_ENABLE();
+ 210              		.loc 1 61 5 view .LVU57
+ 211              	.LBB3:
+ 212              		.loc 1 61 5 view .LVU58
+ 213              		.loc 1 61 5 view .LVU59
+ 214 0004 1E4B     		ldr	r3, .L12
+ 215 0006 5A6C     		ldr	r2, [r3, #68]
+ 216 0008 42F48072 		orr	r2, r2, #256
+ 217 000c 5A64     		str	r2, [r3, #68]
+ 218              		.loc 1 61 5 view .LVU60
+ 219 000e 5A6C     		ldr	r2, [r3, #68]
+ 220 0010 02F48072 		and	r2, r2, #256
+ 221 0014 0192     		str	r2, [sp, #4]
+ 222              		.loc 1 61 5 view .LVU61
+ 223 0016 019A     		ldr	r2, [sp, #4]
+ 224              	.LBE3:
+ 225              		.loc 1 61 5 view .LVU62
+  62:app/adc_read.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 226              		.loc 1 62 5 view .LVU63
+ 227              	.LBB4:
+ 228              		.loc 1 62 5 view .LVU64
+ARM GAS  /tmp/ccG47625.s 			page 6
+
+
+ 229              		.loc 1 62 5 view .LVU65
+ 230 0018 1A6B     		ldr	r2, [r3, #48]
+ 231 001a 42F00102 		orr	r2, r2, #1
+ 232 001e 1A63     		str	r2, [r3, #48]
+ 233              		.loc 1 62 5 view .LVU66
+ 234 0020 1B6B     		ldr	r3, [r3, #48]
+ 235 0022 03F00103 		and	r3, r3, #1
+ 236 0026 0293     		str	r3, [sp, #8]
+ 237              		.loc 1 62 5 view .LVU67
+ 238 0028 029B     		ldr	r3, [sp, #8]
+ 239              	.LBE4:
+ 240              		.loc 1 62 5 view .LVU68
+  63:app/adc_read.c **** 
+  64:app/adc_read.c ****     GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 241              		.loc 1 64 5 view .LVU69
+ 242              		.loc 1 64 22 is_stmt 0 view .LVU70
+ 243 002a 0024     		movs	r4, #0
+ 244 002c 0794     		str	r4, [sp, #28]
+ 245 002e 0894     		str	r4, [sp, #32]
+ 246 0030 0994     		str	r4, [sp, #36]
+ 247 0032 0A94     		str	r4, [sp, #40]
+ 248 0034 0B94     		str	r4, [sp, #44]
+  65:app/adc_read.c ****     GPIO_InitStruct.Pin  = GPIO_PIN_3;
+ 249              		.loc 1 65 5 is_stmt 1 view .LVU71
+ 250              		.loc 1 65 26 is_stmt 0 view .LVU72
+ 251 0036 0823     		movs	r3, #8
+ 252 0038 0793     		str	r3, [sp, #28]
+  66:app/adc_read.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 253              		.loc 1 66 5 is_stmt 1 view .LVU73
+ 254              		.loc 1 66 26 is_stmt 0 view .LVU74
+ 255 003a 0327     		movs	r7, #3
+ 256 003c 0897     		str	r7, [sp, #32]
+  67:app/adc_read.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 257              		.loc 1 67 5 is_stmt 1 view .LVU75
+  68:app/adc_read.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 258              		.loc 1 68 5 view .LVU76
+ 259 003e 07A9     		add	r1, sp, #28
+ 260 0040 1048     		ldr	r0, .L12+4
+ 261 0042 FFF7FEFF 		bl	HAL_GPIO_Init
+ 262              	.LVL9:
+  69:app/adc_read.c **** 
+  70:app/adc_read.c ****     ADC_CommonInit(&hadc1, ADC1);
+ 263              		.loc 1 70 5 view .LVU77
+ 264 0046 104D     		ldr	r5, .L12+8
+ 265 0048 1049     		ldr	r1, .L12+12
+ 266 004a 2846     		mov	r0, r5
+ 267 004c FFF7FEFF 		bl	ADC_CommonInit
+ 268              	.LVL10:
+  71:app/adc_read.c ****     hadc1.Init.ScanConvMode = DISABLE;
+ 269              		.loc 1 71 5 view .LVU78
+ 270              		.loc 1 71 29 is_stmt 0 view .LVU79
+ 271 0050 2C61     		str	r4, [r5, #16]
+  72:app/adc_read.c ****     hadc1.Init.NbrOfConversion = 1;
+ 272              		.loc 1 72 5 is_stmt 1 view .LVU80
+ 273              		.loc 1 72 32 is_stmt 0 view .LVU81
+ 274 0052 0126     		movs	r6, #1
+ 275 0054 EE61     		str	r6, [r5, #28]
+ARM GAS  /tmp/ccG47625.s 			page 7
+
+
+  73:app/adc_read.c **** 
+  74:app/adc_read.c ****     HAL_ADC_Init(&hadc1);
+ 276              		.loc 1 74 5 is_stmt 1 view .LVU82
+ 277 0056 2846     		mov	r0, r5
+ 278 0058 FFF7FEFF 		bl	HAL_ADC_Init
+ 279              	.LVL11:
+  75:app/adc_read.c **** 
+  76:app/adc_read.c ****     ADC_ChannelConfTypeDef sConfig = {0};
+ 280              		.loc 1 76 5 view .LVU83
+ 281              		.loc 1 76 28 is_stmt 0 view .LVU84
+ 282 005c 0394     		str	r4, [sp, #12]
+ 283 005e 0494     		str	r4, [sp, #16]
+ 284 0060 0594     		str	r4, [sp, #20]
+ 285 0062 0694     		str	r4, [sp, #24]
+  77:app/adc_read.c ****     sConfig.Channel = ADC_CHANNEL_3;
+ 286              		.loc 1 77 5 is_stmt 1 view .LVU85
+ 287              		.loc 1 77 21 is_stmt 0 view .LVU86
+ 288 0064 0397     		str	r7, [sp, #12]
+  78:app/adc_read.c ****     sConfig.Rank = 1;
+ 289              		.loc 1 78 5 is_stmt 1 view .LVU87
+ 290              		.loc 1 78 18 is_stmt 0 view .LVU88
+ 291 0066 0496     		str	r6, [sp, #16]
+  79:app/adc_read.c ****     sConfig.SamplingTime = ADC_SAMPLETIME_144CYCLES;
+ 292              		.loc 1 79 5 is_stmt 1 view .LVU89
+ 293              		.loc 1 79 26 is_stmt 0 view .LVU90
+ 294 0068 0623     		movs	r3, #6
+ 295 006a 0593     		str	r3, [sp, #20]
+  80:app/adc_read.c ****     HAL_ADC_ConfigChannel(&hadc1, &sConfig);
+ 296              		.loc 1 80 5 is_stmt 1 view .LVU91
+ 297 006c 03A9     		add	r1, sp, #12
+ 298 006e 2846     		mov	r0, r5
+ 299 0070 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 300              	.LVL12:
+  81:app/adc_read.c **** 
+  82:app/adc_read.c ****     /* store for helpers */
+  83:app/adc_read.c ****     adc1_channels[0] = ADC_CHANNEL_3;
+ 301              		.loc 1 83 5 view .LVU92
+ 302              		.loc 1 83 22 is_stmt 0 view .LVU93
+ 303 0074 064B     		ldr	r3, .L12+16
+ 304 0076 1F60     		str	r7, [r3]
+  84:app/adc_read.c ****     adc1_num_channels = 1;
+ 305              		.loc 1 84 5 is_stmt 1 view .LVU94
+ 306              		.loc 1 84 23 is_stmt 0 view .LVU95
+ 307 0078 064B     		ldr	r3, .L12+20
+ 308 007a 1E70     		strb	r6, [r3]
+  85:app/adc_read.c **** }
+ 309              		.loc 1 85 1 view .LVU96
+ 310 007c 0DB0     		add	sp, sp, #52
+ 311              	.LCFI5:
+ 312              		.cfi_def_cfa_offset 20
+ 313              		@ sp needed
+ 314 007e F0BD     		pop	{r4, r5, r6, r7, pc}
+ 315              	.L13:
+ 316              		.align	2
+ 317              	.L12:
+ 318 0080 00380240 		.word	1073887232
+ 319 0084 00000240 		.word	1073872896
+ARM GAS  /tmp/ccG47625.s 			page 8
+
+
+ 320 0088 00000000 		.word	.LANCHOR0
+ 321 008c 00200140 		.word	1073815552
+ 322 0090 00000000 		.word	.LANCHOR1
+ 323 0094 00000000 		.word	.LANCHOR2
+ 324              		.cfi_endproc
+ 325              	.LFE143:
+ 327              		.section	.text.ADC1_InitMulti,"ax",%progbits
+ 328              		.align	1
+ 329              		.global	ADC1_InitMulti
+ 330              		.syntax unified
+ 331              		.thumb
+ 332              		.thumb_func
+ 333              		.fpu fpv5-d16
+ 335              	ADC1_InitMulti:
+ 336              	.LVL13:
+ 337              	.LFB144:
+  86:app/adc_read.c **** 
+  87:app/adc_read.c **** /* ADC1 multi-channel init
+  88:app/adc_read.c ****  * Caller must set up the corresponding GPIO pins as analog inputs.
+  89:app/adc_read.c ****  */
+  90:app/adc_read.c **** void ADC1_InitMulti(const uint32_t *channels, uint8_t num_channels)
+  91:app/adc_read.c **** {
+ 338              		.loc 1 91 1 is_stmt 1 view -0
+ 339              		.cfi_startproc
+ 340              		@ args = 0, pretend = 0, frame = 8
+ 341              		@ frame_needed = 0, uses_anonymous_args = 0
+  92:app/adc_read.c ****     if (channels == NULL || num_channels == 0 || num_channels > MAX_ADC_CHANNELS) {
+ 342              		.loc 1 92 5 view .LVU98
+ 343              		.loc 1 92 8 is_stmt 0 view .LVU99
+ 344 0000 0029     		cmp	r1, #0
+ 345 0002 18BF     		it	ne
+ 346 0004 0028     		cmpne	r0, #0
+ 347 0006 2BD0     		beq	.L17
+  91:app/adc_read.c ****     if (channels == NULL || num_channels == 0 || num_channels > MAX_ADC_CHANNELS) {
+ 348              		.loc 1 91 1 discriminator 1 view .LVU100
+ 349 0008 70B5     		push	{r4, r5, r6, lr}
+ 350              	.LCFI6:
+ 351              		.cfi_def_cfa_offset 16
+ 352              		.cfi_offset 4, -16
+ 353              		.cfi_offset 5, -12
+ 354              		.cfi_offset 6, -8
+ 355              		.cfi_offset 14, -4
+ 356 000a 82B0     		sub	sp, sp, #8
+ 357              	.LCFI7:
+ 358              		.cfi_def_cfa_offset 24
+ 359 000c 0646     		mov	r6, r0
+ 360 000e 0C46     		mov	r4, r1
+ 361              		.loc 1 92 47 discriminator 1 view .LVU101
+ 362 0010 1029     		cmp	r1, #16
+ 363 0012 01D9     		bls	.L20
+ 364              	.LVL14:
+ 365              	.L14:
+  93:app/adc_read.c ****         return;
+  94:app/adc_read.c ****     }
+  95:app/adc_read.c **** 
+  96:app/adc_read.c ****     __HAL_RCC_ADC1_CLK_ENABLE();
+  97:app/adc_read.c **** 
+ARM GAS  /tmp/ccG47625.s 			page 9
+
+
+  98:app/adc_read.c ****     ADC_CommonInit(&hadc1, ADC1);
+  99:app/adc_read.c ****     hadc1.Init.ScanConvMode = ENABLE;
+ 100:app/adc_read.c ****     hadc1.Init.NbrOfConversion = num_channels;
+ 101:app/adc_read.c ****     hadc1.Init.EOCSelection = ADC_EOC_SEQ_CONV; /* EOC at end of sequence */
+ 102:app/adc_read.c **** 
+ 103:app/adc_read.c ****     HAL_ADC_Init(&hadc1);
+ 104:app/adc_read.c **** 
+ 105:app/adc_read.c ****     /* copy channel list for reads */
+ 106:app/adc_read.c ****     memcpy(adc1_channels, channels, num_channels * sizeof(uint32_t));
+ 107:app/adc_read.c ****     adc1_num_channels = num_channels;
+ 108:app/adc_read.c **** 
+ 109:app/adc_read.c ****     /* Configure each channel rank */
+ 110:app/adc_read.c ****     ADC_ConfigChannels(&hadc1, channels, num_channels);
+ 111:app/adc_read.c **** }
+ 366              		.loc 1 111 1 view .LVU102
+ 367 0014 02B0     		add	sp, sp, #8
+ 368              	.LCFI8:
+ 369              		.cfi_remember_state
+ 370              		.cfi_def_cfa_offset 16
+ 371              		@ sp needed
+ 372 0016 70BD     		pop	{r4, r5, r6, pc}
+ 373              	.LVL15:
+ 374              	.L20:
+ 375              	.LCFI9:
+ 376              		.cfi_restore_state
+  96:app/adc_read.c **** 
+ 377              		.loc 1 96 5 is_stmt 1 view .LVU103
+ 378              	.LBB5:
+  96:app/adc_read.c **** 
+ 379              		.loc 1 96 5 view .LVU104
+  96:app/adc_read.c **** 
+ 380              		.loc 1 96 5 view .LVU105
+ 381 0018 124B     		ldr	r3, .L21
+ 382 001a 5A6C     		ldr	r2, [r3, #68]
+ 383 001c 42F48072 		orr	r2, r2, #256
+ 384 0020 5A64     		str	r2, [r3, #68]
+  96:app/adc_read.c **** 
+ 385              		.loc 1 96 5 view .LVU106
+ 386 0022 5B6C     		ldr	r3, [r3, #68]
+ 387 0024 03F48073 		and	r3, r3, #256
+ 388 0028 0193     		str	r3, [sp, #4]
+  96:app/adc_read.c **** 
+ 389              		.loc 1 96 5 view .LVU107
+ 390 002a 019B     		ldr	r3, [sp, #4]
+ 391              	.LBE5:
+  96:app/adc_read.c **** 
+ 392              		.loc 1 96 5 view .LVU108
+  98:app/adc_read.c ****     hadc1.Init.ScanConvMode = ENABLE;
+ 393              		.loc 1 98 5 view .LVU109
+ 394 002c 0E4D     		ldr	r5, .L21+4
+ 395 002e 0F49     		ldr	r1, .L21+8
+ 396              	.LVL16:
+  98:app/adc_read.c ****     hadc1.Init.ScanConvMode = ENABLE;
+ 397              		.loc 1 98 5 is_stmt 0 view .LVU110
+ 398 0030 2846     		mov	r0, r5
+ 399              	.LVL17:
+  98:app/adc_read.c ****     hadc1.Init.ScanConvMode = ENABLE;
+ARM GAS  /tmp/ccG47625.s 			page 10
+
+
+ 400              		.loc 1 98 5 view .LVU111
+ 401 0032 FFF7FEFF 		bl	ADC_CommonInit
+ 402              	.LVL18:
+  99:app/adc_read.c ****     hadc1.Init.NbrOfConversion = num_channels;
+ 403              		.loc 1 99 5 is_stmt 1 view .LVU112
+  99:app/adc_read.c ****     hadc1.Init.NbrOfConversion = num_channels;
+ 404              		.loc 1 99 29 is_stmt 0 view .LVU113
+ 405 0036 0123     		movs	r3, #1
+ 406 0038 2B61     		str	r3, [r5, #16]
+ 100:app/adc_read.c ****     hadc1.Init.EOCSelection = ADC_EOC_SEQ_CONV; /* EOC at end of sequence */
+ 407              		.loc 1 100 5 is_stmt 1 view .LVU114
+ 100:app/adc_read.c ****     hadc1.Init.EOCSelection = ADC_EOC_SEQ_CONV; /* EOC at end of sequence */
+ 408              		.loc 1 100 32 is_stmt 0 view .LVU115
+ 409 003a EC61     		str	r4, [r5, #28]
+ 101:app/adc_read.c **** 
+ 410              		.loc 1 101 5 is_stmt 1 view .LVU116
+ 101:app/adc_read.c **** 
+ 411              		.loc 1 101 29 is_stmt 0 view .LVU117
+ 412 003c 0023     		movs	r3, #0
+ 413 003e 6B61     		str	r3, [r5, #20]
+ 103:app/adc_read.c **** 
+ 414              		.loc 1 103 5 is_stmt 1 view .LVU118
+ 415 0040 2846     		mov	r0, r5
+ 416 0042 FFF7FEFF 		bl	HAL_ADC_Init
+ 417              	.LVL19:
+ 106:app/adc_read.c ****     adc1_num_channels = num_channels;
+ 418              		.loc 1 106 5 view .LVU119
+ 419 0046 A200     		lsls	r2, r4, #2
+ 420 0048 3146     		mov	r1, r6
+ 421 004a 0948     		ldr	r0, .L21+12
+ 422 004c FFF7FEFF 		bl	memcpy
+ 423              	.LVL20:
+ 107:app/adc_read.c **** 
+ 424              		.loc 1 107 5 view .LVU120
+ 107:app/adc_read.c **** 
+ 425              		.loc 1 107 23 is_stmt 0 view .LVU121
+ 426 0050 084B     		ldr	r3, .L21+16
+ 427 0052 1C70     		strb	r4, [r3]
+ 110:app/adc_read.c **** }
+ 428              		.loc 1 110 5 is_stmt 1 view .LVU122
+ 429 0054 2246     		mov	r2, r4
+ 430 0056 3146     		mov	r1, r6
+ 431 0058 2846     		mov	r0, r5
+ 432 005a FFF7FEFF 		bl	ADC_ConfigChannels
+ 433              	.LVL21:
+ 434 005e D9E7     		b	.L14
+ 435              	.LVL22:
+ 436              	.L17:
+ 437              	.LCFI10:
+ 438              		.cfi_def_cfa_offset 0
+ 439              		.cfi_restore 4
+ 440              		.cfi_restore 5
+ 441              		.cfi_restore 6
+ 442              		.cfi_restore 14
+ 110:app/adc_read.c **** }
+ 443              		.loc 1 110 5 is_stmt 0 view .LVU123
+ 444 0060 7047     		bx	lr
+ARM GAS  /tmp/ccG47625.s 			page 11
+
+
+ 445              	.L22:
+ 446 0062 00BF     		.align	2
+ 447              	.L21:
+ 448 0064 00380240 		.word	1073887232
+ 449 0068 00000000 		.word	.LANCHOR0
+ 450 006c 00200140 		.word	1073815552
+ 451 0070 00000000 		.word	.LANCHOR1
+ 452 0074 00000000 		.word	.LANCHOR2
+ 453              		.cfi_endproc
+ 454              	.LFE144:
+ 456              		.section	.text.ADC1_ReadMulti,"ax",%progbits
+ 457              		.align	1
+ 458              		.global	ADC1_ReadMulti
+ 459              		.syntax unified
+ 460              		.thumb
+ 461              		.thumb_func
+ 462              		.fpu fpv5-d16
+ 464              	ADC1_ReadMulti:
+ 465              	.LVL23:
+ 466              	.LFB145:
+ 112:app/adc_read.c **** 
+ 113:app/adc_read.c **** /* Read multi converted values from ADC1 into out_buf.
+ 114:app/adc_read.c ****  * Returns number of values written or -1 on error.
+ 115:app/adc_read.c ****  */
+ 116:app/adc_read.c **** int ADC1_ReadMulti(uint32_t *out_buf, uint8_t buf_len)
+ 117:app/adc_read.c **** {
+ 467              		.loc 1 117 1 is_stmt 1 view -0
+ 468              		.cfi_startproc
+ 469              		@ args = 0, pretend = 0, frame = 0
+ 470              		@ frame_needed = 0, uses_anonymous_args = 0
+ 118:app/adc_read.c ****     if (out_buf == NULL || buf_len < adc1_num_channels || adc1_num_channels == 0) {
+ 471              		.loc 1 118 5 view .LVU125
+ 472              		.loc 1 118 8 is_stmt 0 view .LVU126
+ 473 0000 48B3     		cbz	r0, .L28
+ 117:app/adc_read.c ****     if (out_buf == NULL || buf_len < adc1_num_channels || adc1_num_channels == 0) {
+ 474              		.loc 1 117 1 discriminator 1 view .LVU127
+ 475 0002 38B5     		push	{r3, r4, r5, lr}
+ 476              	.LCFI11:
+ 477              		.cfi_def_cfa_offset 16
+ 478              		.cfi_offset 3, -16
+ 479              		.cfi_offset 4, -12
+ 480              		.cfi_offset 5, -8
+ 481              		.cfi_offset 14, -4
+ 482 0004 0546     		mov	r5, r0
+ 483              		.loc 1 118 36 discriminator 1 view .LVU128
+ 484 0006 1A4B     		ldr	r3, .L39
+ 485 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 486              		.loc 1 118 25 discriminator 1 view .LVU129
+ 487 000a 8B42     		cmp	r3, r1
+ 488 000c 26D8     		bhi	.L29
+ 489              		.loc 1 118 56 discriminator 2 view .LVU130
+ 490 000e 43B3     		cbz	r3, .L30
+ 119:app/adc_read.c ****         return -1;
+ 120:app/adc_read.c ****     }
+ 121:app/adc_read.c **** 
+ 122:app/adc_read.c ****     HAL_StatusTypeDef st = HAL_ADC_Start(&hadc1);
+ 491              		.loc 1 122 5 is_stmt 1 view .LVU131
+ARM GAS  /tmp/ccG47625.s 			page 12
+
+
+ 492              		.loc 1 122 28 is_stmt 0 view .LVU132
+ 493 0010 1848     		ldr	r0, .L39+4
+ 494              	.LVL24:
+ 495              		.loc 1 122 28 view .LVU133
+ 496 0012 FFF7FEFF 		bl	HAL_ADC_Start
+ 497              	.LVL25:
+ 123:app/adc_read.c ****     if (st != HAL_OK) return -1;
+ 498              		.loc 1 123 5 is_stmt 1 view .LVU134
+ 499              		.loc 1 123 8 is_stmt 0 view .LVU135
+ 500 0016 0446     		mov	r4, r0
+ 501 0018 30BB     		cbnz	r0, .L36
+ 502              	.LVL26:
+ 503              	.L25:
+ 504              	.LBB6:
+ 124:app/adc_read.c **** 
+ 125:app/adc_read.c ****     for (uint8_t i = 0; i < adc1_num_channels; ++i) {
+ 505              		.loc 1 125 25 is_stmt 1 discriminator 1 view .LVU136
+ 506              		.loc 1 125 27 is_stmt 0 discriminator 1 view .LVU137
+ 507 001a 154B     		ldr	r3, .L39
+ 508 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 509              		.loc 1 125 5 discriminator 1 view .LVU138
+ 510 001e A342     		cmp	r3, r4
+ 511 0020 13D9     		bls	.L37
+ 126:app/adc_read.c ****         /* Wait for each conversion in the scan sequence */
+ 127:app/adc_read.c ****         if (HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY) != HAL_OK) {
+ 512              		.loc 1 127 9 is_stmt 1 view .LVU139
+ 513              		.loc 1 127 13 is_stmt 0 view .LVU140
+ 514 0022 4FF0FF31 		mov	r1, #-1
+ 515 0026 1348     		ldr	r0, .L39+4
+ 516 0028 FFF7FEFF 		bl	HAL_ADC_PollForConversion
+ 517              	.LVL27:
+ 518              		.loc 1 127 12 view .LVU141
+ 519 002c 38B9     		cbnz	r0, .L38
+ 128:app/adc_read.c ****             HAL_ADC_Stop(&hadc1);
+ 129:app/adc_read.c ****             return -1;
+ 130:app/adc_read.c ****         }
+ 131:app/adc_read.c ****         out_buf[i] = HAL_ADC_GetValue(&hadc1);
+ 520              		.loc 1 131 9 is_stmt 1 discriminator 2 view .LVU142
+ 521              		.loc 1 131 22 is_stmt 0 discriminator 2 view .LVU143
+ 522 002e 1148     		ldr	r0, .L39+4
+ 523 0030 FFF7FEFF 		bl	HAL_ADC_GetValue
+ 524              	.LVL28:
+ 525              		.loc 1 131 20 discriminator 2 view .LVU144
+ 526 0034 45F82400 		str	r0, [r5, r4, lsl #2]
+ 125:app/adc_read.c ****         /* Wait for each conversion in the scan sequence */
+ 527              		.loc 1 125 48 is_stmt 1 discriminator 2 view .LVU145
+ 528 0038 0134     		adds	r4, r4, #1
+ 529              	.LVL29:
+ 125:app/adc_read.c ****         /* Wait for each conversion in the scan sequence */
+ 530              		.loc 1 125 48 is_stmt 0 discriminator 2 view .LVU146
+ 531 003a E4B2     		uxtb	r4, r4
+ 532              	.LVL30:
+ 125:app/adc_read.c ****         /* Wait for each conversion in the scan sequence */
+ 533              		.loc 1 125 48 discriminator 2 view .LVU147
+ 534 003c EDE7     		b	.L25
+ 535              	.L38:
+ 128:app/adc_read.c ****             HAL_ADC_Stop(&hadc1);
+ARM GAS  /tmp/ccG47625.s 			page 13
+
+
+ 536              		.loc 1 128 13 is_stmt 1 view .LVU148
+ 537 003e 0D48     		ldr	r0, .L39+4
+ 538 0040 FFF7FEFF 		bl	HAL_ADC_Stop
+ 539              	.LVL31:
+ 129:app/adc_read.c ****         }
+ 540              		.loc 1 129 13 view .LVU149
+ 129:app/adc_read.c ****         }
+ 541              		.loc 1 129 20 is_stmt 0 view .LVU150
+ 542 0044 4FF0FF30 		mov	r0, #-1
+ 543 0048 04E0     		b	.L23
+ 544              	.L37:
+ 545              	.LBE6:
+ 132:app/adc_read.c ****     }
+ 133:app/adc_read.c **** 
+ 134:app/adc_read.c ****     HAL_ADC_Stop(&hadc1);
+ 546              		.loc 1 134 5 is_stmt 1 view .LVU151
+ 547 004a 0A48     		ldr	r0, .L39+4
+ 548 004c FFF7FEFF 		bl	HAL_ADC_Stop
+ 549              	.LVL32:
+ 135:app/adc_read.c ****     return adc1_num_channels;
+ 550              		.loc 1 135 5 view .LVU152
+ 551              		.loc 1 135 12 is_stmt 0 view .LVU153
+ 552 0050 074B     		ldr	r3, .L39
+ 553 0052 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 554              	.LVL33:
+ 555              	.L23:
+ 136:app/adc_read.c **** }
+ 556              		.loc 1 136 1 view .LVU154
+ 557 0054 38BD     		pop	{r3, r4, r5, pc}
+ 558              	.LVL34:
+ 559              	.L28:
+ 560              	.LCFI12:
+ 561              		.cfi_def_cfa_offset 0
+ 562              		.cfi_restore 3
+ 563              		.cfi_restore 4
+ 564              		.cfi_restore 5
+ 565              		.cfi_restore 14
+ 119:app/adc_read.c ****     }
+ 566              		.loc 1 119 16 view .LVU155
+ 567 0056 4FF0FF30 		mov	r0, #-1
+ 568              	.LVL35:
+ 569              		.loc 1 136 1 view .LVU156
+ 570 005a 7047     		bx	lr
+ 571              	.LVL36:
+ 572              	.L29:
+ 573              	.LCFI13:
+ 574              		.cfi_def_cfa_offset 16
+ 575              		.cfi_offset 3, -16
+ 576              		.cfi_offset 4, -12
+ 577              		.cfi_offset 5, -8
+ 578              		.cfi_offset 14, -4
+ 119:app/adc_read.c ****     }
+ 579              		.loc 1 119 16 view .LVU157
+ 580 005c 4FF0FF30 		mov	r0, #-1
+ 581              	.LVL37:
+ 119:app/adc_read.c ****     }
+ 582              		.loc 1 119 16 view .LVU158
+ARM GAS  /tmp/ccG47625.s 			page 14
+
+
+ 583 0060 F8E7     		b	.L23
+ 584              	.LVL38:
+ 585              	.L30:
+ 119:app/adc_read.c ****     }
+ 586              		.loc 1 119 16 view .LVU159
+ 587 0062 4FF0FF30 		mov	r0, #-1
+ 588              	.LVL39:
+ 119:app/adc_read.c ****     }
+ 589              		.loc 1 119 16 view .LVU160
+ 590 0066 F5E7     		b	.L23
+ 591              	.LVL40:
+ 592              	.L36:
+ 123:app/adc_read.c **** 
+ 593              		.loc 1 123 30 view .LVU161
+ 594 0068 4FF0FF30 		mov	r0, #-1
+ 595              	.LVL41:
+ 123:app/adc_read.c **** 
+ 596              		.loc 1 123 30 view .LVU162
+ 597 006c F2E7     		b	.L23
+ 598              	.L40:
+ 599 006e 00BF     		.align	2
+ 600              	.L39:
+ 601 0070 00000000 		.word	.LANCHOR2
+ 602 0074 00000000 		.word	.LANCHOR0
+ 603              		.cfi_endproc
+ 604              	.LFE145:
+ 606              		.section	.text.ADC1_ReadRaw,"ax",%progbits
+ 607              		.align	1
+ 608              		.global	ADC1_ReadRaw
+ 609              		.syntax unified
+ 610              		.thumb
+ 611              		.thumb_func
+ 612              		.fpu fpv5-d16
+ 614              	ADC1_ReadRaw:
+ 615              	.LFB146:
+ 137:app/adc_read.c **** 
+ 138:app/adc_read.c **** /* Single-channel read (legacy). Uses configured channel (PA3 by default). */
+ 139:app/adc_read.c **** uint32_t ADC1_ReadRaw(void)
+ 140:app/adc_read.c **** {
+ 616              		.loc 1 140 1 is_stmt 1 view -0
+ 617              		.cfi_startproc
+ 618              		@ args = 0, pretend = 0, frame = 8
+ 619              		@ frame_needed = 0, uses_anonymous_args = 0
+ 620 0000 00B5     		push	{lr}
+ 621              	.LCFI14:
+ 622              		.cfi_def_cfa_offset 4
+ 623              		.cfi_offset 14, -4
+ 624 0002 83B0     		sub	sp, sp, #12
+ 625              	.LCFI15:
+ 626              		.cfi_def_cfa_offset 16
+ 141:app/adc_read.c ****     uint32_t value = 0;
+ 627              		.loc 1 141 5 view .LVU164
+ 628              		.loc 1 141 14 is_stmt 0 view .LVU165
+ 629 0004 0023     		movs	r3, #0
+ 630 0006 0193     		str	r3, [sp, #4]
+ 142:app/adc_read.c ****     if (ADC1_ReadMulti(&value, 1) > 0) {
+ 631              		.loc 1 142 5 is_stmt 1 view .LVU166
+ARM GAS  /tmp/ccG47625.s 			page 15
+
+
+ 632              		.loc 1 142 9 is_stmt 0 view .LVU167
+ 633 0008 0121     		movs	r1, #1
+ 634 000a 01A8     		add	r0, sp, #4
+ 635 000c FFF7FEFF 		bl	ADC1_ReadMulti
+ 636              	.LVL42:
+ 637              		.loc 1 142 8 view .LVU168
+ 638 0010 0028     		cmp	r0, #0
+ 639 0012 03DC     		bgt	.L45
+ 143:app/adc_read.c ****         return value;
+ 144:app/adc_read.c ****     }
+ 145:app/adc_read.c ****     return 0;
+ 640              		.loc 1 145 12 view .LVU169
+ 641 0014 0020     		movs	r0, #0
+ 642              	.L41:
+ 146:app/adc_read.c **** }
+ 643              		.loc 1 146 1 view .LVU170
+ 644 0016 03B0     		add	sp, sp, #12
+ 645              	.LCFI16:
+ 646              		.cfi_remember_state
+ 647              		.cfi_def_cfa_offset 4
+ 648              		@ sp needed
+ 649 0018 5DF804FB 		ldr	pc, [sp], #4
+ 650              	.L45:
+ 651              	.LCFI17:
+ 652              		.cfi_restore_state
+ 143:app/adc_read.c ****         return value;
+ 653              		.loc 1 143 9 is_stmt 1 view .LVU171
+ 143:app/adc_read.c ****         return value;
+ 654              		.loc 1 143 16 is_stmt 0 view .LVU172
+ 655 001c 0198     		ldr	r0, [sp, #4]
+ 656 001e FAE7     		b	.L41
+ 657              		.cfi_endproc
+ 658              	.LFE146:
+ 660              		.section	.text.ADC1_ReadVoltage,"ax",%progbits
+ 661              		.align	1
+ 662              		.global	ADC1_ReadVoltage
+ 663              		.syntax unified
+ 664              		.thumb
+ 665              		.thumb_func
+ 666              		.fpu fpv5-d16
+ 668              	ADC1_ReadVoltage:
+ 669              	.LVL43:
+ 670              	.LFB147:
+ 147:app/adc_read.c **** 
+ 148:app/adc_read.c **** float ADC1_ReadVoltage(float vref)
+ 149:app/adc_read.c **** {
+ 671              		.loc 1 149 1 is_stmt 1 view -0
+ 672              		.cfi_startproc
+ 673              		@ args = 0, pretend = 0, frame = 0
+ 674              		@ frame_needed = 0, uses_anonymous_args = 0
+ 675              		.loc 1 149 1 is_stmt 0 view .LVU174
+ 676 0000 08B5     		push	{r3, lr}
+ 677              	.LCFI18:
+ 678              		.cfi_def_cfa_offset 8
+ 679              		.cfi_offset 3, -8
+ 680              		.cfi_offset 14, -4
+ 681 0002 2DED028B 		vpush.64	{d8}
+ARM GAS  /tmp/ccG47625.s 			page 16
+
+
+ 682              	.LCFI19:
+ 683              		.cfi_def_cfa_offset 16
+ 684              		.cfi_offset 80, -16
+ 685              		.cfi_offset 81, -12
+ 686 0006 B0EE408A 		vmov.f32	s16, s0
+ 150:app/adc_read.c ****     uint32_t raw = ADC1_ReadRaw();
+ 687              		.loc 1 150 5 is_stmt 1 view .LVU175
+ 688              		.loc 1 150 20 is_stmt 0 view .LVU176
+ 689 000a FFF7FEFF 		bl	ADC1_ReadRaw
+ 690              	.LVL44:
+ 691              		.loc 1 150 20 view .LVU177
+ 692 000e 07EE900A 		vmov	s15, r0	@ int
+ 693              	.LVL45:
+ 151:app/adc_read.c ****     return ((float)raw * vref) / 4095.0f;
+ 694              		.loc 1 151 5 is_stmt 1 view .LVU178
+ 695              		.loc 1 151 13 is_stmt 0 view .LVU179
+ 696 0012 F8EE677A 		vcvt.f32.u32	s15, s15
+ 697              		.loc 1 151 24 view .LVU180
+ 698 0016 27EE880A 		vmul.f32	s0, s15, s16
+ 152:app/adc_read.c **** }
+ 699              		.loc 1 152 1 view .LVU181
+ 700 001a DFED037A 		vldr.32	s15, .L48
+ 701 001e 80EE270A 		vdiv.f32	s0, s0, s15
+ 702 0022 BDEC028B 		vldm	sp!, {d8}
+ 703              	.LCFI20:
+ 704              		.cfi_restore 80
+ 705              		.cfi_restore 81
+ 706              		.cfi_def_cfa_offset 8
+ 707              	.LVL46:
+ 708              		.loc 1 152 1 view .LVU182
+ 709 0026 08BD     		pop	{r3, pc}
+ 710              	.L49:
+ 711              		.align	2
+ 712              	.L48:
+ 713 0028 00F07F45 		.word	1166012416
+ 714              		.cfi_endproc
+ 715              	.LFE147:
+ 717              		.section	.text.ADC2_Init,"ax",%progbits
+ 718              		.align	1
+ 719              		.global	ADC2_Init
+ 720              		.syntax unified
+ 721              		.thumb
+ 722              		.thumb_func
+ 723              		.fpu fpv5-d16
+ 725              	ADC2_Init:
+ 726              	.LFB148:
+ 153:app/adc_read.c **** 
+ 154:app/adc_read.c **** /* ----- ADC2 implementations ----- */
+ 155:app/adc_read.c **** 
+ 156:app/adc_read.c **** /* Minimal single-channel ADC2 init: configures ADC peripheral only.
+ 157:app/adc_read.c ****  * Caller should configure GPIO pins when using single-channel default.
+ 158:app/adc_read.c ****  */
+ 159:app/adc_read.c **** void ADC2_Init(void)
+ 160:app/adc_read.c **** {
+ 727              		.loc 1 160 1 is_stmt 1 view -0
+ 728              		.cfi_startproc
+ 729              		@ args = 0, pretend = 0, frame = 8
+ARM GAS  /tmp/ccG47625.s 			page 17
+
+
+ 730              		@ frame_needed = 0, uses_anonymous_args = 0
+ 731 0000 30B5     		push	{r4, r5, lr}
+ 732              	.LCFI21:
+ 733              		.cfi_def_cfa_offset 12
+ 734              		.cfi_offset 4, -12
+ 735              		.cfi_offset 5, -8
+ 736              		.cfi_offset 14, -4
+ 737 0002 83B0     		sub	sp, sp, #12
+ 738              	.LCFI22:
+ 739              		.cfi_def_cfa_offset 24
+ 161:app/adc_read.c ****     __HAL_RCC_ADC2_CLK_ENABLE();
+ 740              		.loc 1 161 5 view .LVU184
+ 741              	.LBB7:
+ 742              		.loc 1 161 5 view .LVU185
+ 743              		.loc 1 161 5 view .LVU186
+ 744 0004 0C4B     		ldr	r3, .L52
+ 745 0006 5A6C     		ldr	r2, [r3, #68]
+ 746 0008 42F40072 		orr	r2, r2, #512
+ 747 000c 5A64     		str	r2, [r3, #68]
+ 748              		.loc 1 161 5 view .LVU187
+ 749 000e 5B6C     		ldr	r3, [r3, #68]
+ 750 0010 03F40073 		and	r3, r3, #512
+ 751 0014 0193     		str	r3, [sp, #4]
+ 752              		.loc 1 161 5 view .LVU188
+ 753 0016 019B     		ldr	r3, [sp, #4]
+ 754              	.LBE7:
+ 755              		.loc 1 161 5 view .LVU189
+ 162:app/adc_read.c **** 
+ 163:app/adc_read.c ****     ADC_CommonInit(&hadc2, ADC2);
+ 756              		.loc 1 163 5 view .LVU190
+ 757 0018 084C     		ldr	r4, .L52+4
+ 758 001a 0949     		ldr	r1, .L52+8
+ 759 001c 2046     		mov	r0, r4
+ 760 001e FFF7FEFF 		bl	ADC_CommonInit
+ 761              	.LVL47:
+ 164:app/adc_read.c ****     hadc2.Init.ScanConvMode = DISABLE;
+ 762              		.loc 1 164 5 view .LVU191
+ 763              		.loc 1 164 29 is_stmt 0 view .LVU192
+ 764 0022 0025     		movs	r5, #0
+ 765 0024 2561     		str	r5, [r4, #16]
+ 165:app/adc_read.c ****     hadc2.Init.NbrOfConversion = 1;
+ 766              		.loc 1 165 5 is_stmt 1 view .LVU193
+ 767              		.loc 1 165 32 is_stmt 0 view .LVU194
+ 768 0026 0123     		movs	r3, #1
+ 769 0028 E361     		str	r3, [r4, #28]
+ 166:app/adc_read.c **** 
+ 167:app/adc_read.c ****     HAL_ADC_Init(&hadc2);
+ 770              		.loc 1 167 5 is_stmt 1 view .LVU195
+ 771 002a 2046     		mov	r0, r4
+ 772 002c FFF7FEFF 		bl	HAL_ADC_Init
+ 773              	.LVL48:
+ 168:app/adc_read.c **** 
+ 169:app/adc_read.c ****     /* default not set to any channel; caller should either use
+ 170:app/adc_read.c ****        ADC2_InitMulti or call ADC2_ReadRaw after configuring a channel */
+ 171:app/adc_read.c ****     adc2_num_channels = 0;
+ 774              		.loc 1 171 5 view .LVU196
+ 775              		.loc 1 171 23 is_stmt 0 view .LVU197
+ARM GAS  /tmp/ccG47625.s 			page 18
+
+
+ 776 0030 044B     		ldr	r3, .L52+12
+ 777 0032 1D70     		strb	r5, [r3]
+ 172:app/adc_read.c **** }
+ 778              		.loc 1 172 1 view .LVU198
+ 779 0034 03B0     		add	sp, sp, #12
+ 780              	.LCFI23:
+ 781              		.cfi_def_cfa_offset 12
+ 782              		@ sp needed
+ 783 0036 30BD     		pop	{r4, r5, pc}
+ 784              	.L53:
+ 785              		.align	2
+ 786              	.L52:
+ 787 0038 00380240 		.word	1073887232
+ 788 003c 00000000 		.word	.LANCHOR3
+ 789 0040 00210140 		.word	1073815808
+ 790 0044 00000000 		.word	.LANCHOR4
+ 791              		.cfi_endproc
+ 792              	.LFE148:
+ 794              		.section	.text.ADC2_InitMulti,"ax",%progbits
+ 795              		.align	1
+ 796              		.global	ADC2_InitMulti
+ 797              		.syntax unified
+ 798              		.thumb
+ 799              		.thumb_func
+ 800              		.fpu fpv5-d16
+ 802              	ADC2_InitMulti:
+ 803              	.LVL49:
+ 804              	.LFB149:
+ 173:app/adc_read.c **** 
+ 174:app/adc_read.c **** /* ADC2 multi-channel init */
+ 175:app/adc_read.c **** void ADC2_InitMulti(const uint32_t *channels, uint8_t num_channels)
+ 176:app/adc_read.c **** {
+ 805              		.loc 1 176 1 is_stmt 1 view -0
+ 806              		.cfi_startproc
+ 807              		@ args = 0, pretend = 0, frame = 8
+ 808              		@ frame_needed = 0, uses_anonymous_args = 0
+ 177:app/adc_read.c ****     if (channels == NULL || num_channels == 0 || num_channels > MAX_ADC_CHANNELS) {
+ 809              		.loc 1 177 5 view .LVU200
+ 810              		.loc 1 177 8 is_stmt 0 view .LVU201
+ 811 0000 0029     		cmp	r1, #0
+ 812 0002 18BF     		it	ne
+ 813 0004 0028     		cmpne	r0, #0
+ 814 0006 2BD0     		beq	.L57
+ 176:app/adc_read.c ****     if (channels == NULL || num_channels == 0 || num_channels > MAX_ADC_CHANNELS) {
+ 815              		.loc 1 176 1 discriminator 1 view .LVU202
+ 816 0008 70B5     		push	{r4, r5, r6, lr}
+ 817              	.LCFI24:
+ 818              		.cfi_def_cfa_offset 16
+ 819              		.cfi_offset 4, -16
+ 820              		.cfi_offset 5, -12
+ 821              		.cfi_offset 6, -8
+ 822              		.cfi_offset 14, -4
+ 823 000a 82B0     		sub	sp, sp, #8
+ 824              	.LCFI25:
+ 825              		.cfi_def_cfa_offset 24
+ 826 000c 0646     		mov	r6, r0
+ 827 000e 0C46     		mov	r4, r1
+ARM GAS  /tmp/ccG47625.s 			page 19
+
+
+ 828              		.loc 1 177 47 discriminator 1 view .LVU203
+ 829 0010 1029     		cmp	r1, #16
+ 830 0012 01D9     		bls	.L60
+ 831              	.LVL50:
+ 832              	.L54:
+ 178:app/adc_read.c ****         return;
+ 179:app/adc_read.c ****     }
+ 180:app/adc_read.c **** 
+ 181:app/adc_read.c ****     __HAL_RCC_ADC2_CLK_ENABLE();
+ 182:app/adc_read.c **** 
+ 183:app/adc_read.c ****     ADC_CommonInit(&hadc2, ADC2);
+ 184:app/adc_read.c ****     hadc2.Init.ScanConvMode = ENABLE;
+ 185:app/adc_read.c ****     hadc2.Init.NbrOfConversion = num_channels;
+ 186:app/adc_read.c ****     hadc2.Init.EOCSelection = ADC_EOC_SEQ_CONV;
+ 187:app/adc_read.c **** 
+ 188:app/adc_read.c ****     HAL_ADC_Init(&hadc2);
+ 189:app/adc_read.c **** 
+ 190:app/adc_read.c ****     memcpy(adc2_channels, channels, num_channels * sizeof(uint32_t));
+ 191:app/adc_read.c ****     adc2_num_channels = num_channels;
+ 192:app/adc_read.c **** 
+ 193:app/adc_read.c ****     ADC_ConfigChannels(&hadc2, channels, num_channels);
+ 194:app/adc_read.c **** }
+ 833              		.loc 1 194 1 view .LVU204
+ 834 0014 02B0     		add	sp, sp, #8
+ 835              	.LCFI26:
+ 836              		.cfi_remember_state
+ 837              		.cfi_def_cfa_offset 16
+ 838              		@ sp needed
+ 839 0016 70BD     		pop	{r4, r5, r6, pc}
+ 840              	.LVL51:
+ 841              	.L60:
+ 842              	.LCFI27:
+ 843              		.cfi_restore_state
+ 181:app/adc_read.c **** 
+ 844              		.loc 1 181 5 is_stmt 1 view .LVU205
+ 845              	.LBB8:
+ 181:app/adc_read.c **** 
+ 846              		.loc 1 181 5 view .LVU206
+ 181:app/adc_read.c **** 
+ 847              		.loc 1 181 5 view .LVU207
+ 848 0018 124B     		ldr	r3, .L61
+ 849 001a 5A6C     		ldr	r2, [r3, #68]
+ 850 001c 42F40072 		orr	r2, r2, #512
+ 851 0020 5A64     		str	r2, [r3, #68]
+ 181:app/adc_read.c **** 
+ 852              		.loc 1 181 5 view .LVU208
+ 853 0022 5B6C     		ldr	r3, [r3, #68]
+ 854 0024 03F40073 		and	r3, r3, #512
+ 855 0028 0193     		str	r3, [sp, #4]
+ 181:app/adc_read.c **** 
+ 856              		.loc 1 181 5 view .LVU209
+ 857 002a 019B     		ldr	r3, [sp, #4]
+ 858              	.LBE8:
+ 181:app/adc_read.c **** 
+ 859              		.loc 1 181 5 view .LVU210
+ 183:app/adc_read.c ****     hadc2.Init.ScanConvMode = ENABLE;
+ 860              		.loc 1 183 5 view .LVU211
+ARM GAS  /tmp/ccG47625.s 			page 20
+
+
+ 861 002c 0E4D     		ldr	r5, .L61+4
+ 862 002e 0F49     		ldr	r1, .L61+8
+ 863              	.LVL52:
+ 183:app/adc_read.c ****     hadc2.Init.ScanConvMode = ENABLE;
+ 864              		.loc 1 183 5 is_stmt 0 view .LVU212
+ 865 0030 2846     		mov	r0, r5
+ 866              	.LVL53:
+ 183:app/adc_read.c ****     hadc2.Init.ScanConvMode = ENABLE;
+ 867              		.loc 1 183 5 view .LVU213
+ 868 0032 FFF7FEFF 		bl	ADC_CommonInit
+ 869              	.LVL54:
+ 184:app/adc_read.c ****     hadc2.Init.NbrOfConversion = num_channels;
+ 870              		.loc 1 184 5 is_stmt 1 view .LVU214
+ 184:app/adc_read.c ****     hadc2.Init.NbrOfConversion = num_channels;
+ 871              		.loc 1 184 29 is_stmt 0 view .LVU215
+ 872 0036 0123     		movs	r3, #1
+ 873 0038 2B61     		str	r3, [r5, #16]
+ 185:app/adc_read.c ****     hadc2.Init.EOCSelection = ADC_EOC_SEQ_CONV;
+ 874              		.loc 1 185 5 is_stmt 1 view .LVU216
+ 185:app/adc_read.c ****     hadc2.Init.EOCSelection = ADC_EOC_SEQ_CONV;
+ 875              		.loc 1 185 32 is_stmt 0 view .LVU217
+ 876 003a EC61     		str	r4, [r5, #28]
+ 186:app/adc_read.c **** 
+ 877              		.loc 1 186 5 is_stmt 1 view .LVU218
+ 186:app/adc_read.c **** 
+ 878              		.loc 1 186 29 is_stmt 0 view .LVU219
+ 879 003c 0023     		movs	r3, #0
+ 880 003e 6B61     		str	r3, [r5, #20]
+ 188:app/adc_read.c **** 
+ 881              		.loc 1 188 5 is_stmt 1 view .LVU220
+ 882 0040 2846     		mov	r0, r5
+ 883 0042 FFF7FEFF 		bl	HAL_ADC_Init
+ 884              	.LVL55:
+ 190:app/adc_read.c ****     adc2_num_channels = num_channels;
+ 885              		.loc 1 190 5 view .LVU221
+ 886 0046 A200     		lsls	r2, r4, #2
+ 887 0048 3146     		mov	r1, r6
+ 888 004a 0948     		ldr	r0, .L61+12
+ 889 004c FFF7FEFF 		bl	memcpy
+ 890              	.LVL56:
+ 191:app/adc_read.c **** 
+ 891              		.loc 1 191 5 view .LVU222
+ 191:app/adc_read.c **** 
+ 892              		.loc 1 191 23 is_stmt 0 view .LVU223
+ 893 0050 084B     		ldr	r3, .L61+16
+ 894 0052 1C70     		strb	r4, [r3]
+ 193:app/adc_read.c **** }
+ 895              		.loc 1 193 5 is_stmt 1 view .LVU224
+ 896 0054 2246     		mov	r2, r4
+ 897 0056 3146     		mov	r1, r6
+ 898 0058 2846     		mov	r0, r5
+ 899 005a FFF7FEFF 		bl	ADC_ConfigChannels
+ 900              	.LVL57:
+ 901 005e D9E7     		b	.L54
+ 902              	.LVL58:
+ 903              	.L57:
+ 904              	.LCFI28:
+ARM GAS  /tmp/ccG47625.s 			page 21
+
+
+ 905              		.cfi_def_cfa_offset 0
+ 906              		.cfi_restore 4
+ 907              		.cfi_restore 5
+ 908              		.cfi_restore 6
+ 909              		.cfi_restore 14
+ 193:app/adc_read.c **** }
+ 910              		.loc 1 193 5 is_stmt 0 view .LVU225
+ 911 0060 7047     		bx	lr
+ 912              	.L62:
+ 913 0062 00BF     		.align	2
+ 914              	.L61:
+ 915 0064 00380240 		.word	1073887232
+ 916 0068 00000000 		.word	.LANCHOR3
+ 917 006c 00210140 		.word	1073815808
+ 918 0070 00000000 		.word	.LANCHOR5
+ 919 0074 00000000 		.word	.LANCHOR4
+ 920              		.cfi_endproc
+ 921              	.LFE149:
+ 923              		.section	.text.ADC2_ReadMulti,"ax",%progbits
+ 924              		.align	1
+ 925              		.global	ADC2_ReadMulti
+ 926              		.syntax unified
+ 927              		.thumb
+ 928              		.thumb_func
+ 929              		.fpu fpv5-d16
+ 931              	ADC2_ReadMulti:
+ 932              	.LVL59:
+ 933              	.LFB150:
+ 195:app/adc_read.c **** 
+ 196:app/adc_read.c **** int ADC2_ReadMulti(uint32_t *out_buf, uint8_t buf_len)
+ 197:app/adc_read.c **** {
+ 934              		.loc 1 197 1 is_stmt 1 view -0
+ 935              		.cfi_startproc
+ 936              		@ args = 0, pretend = 0, frame = 0
+ 937              		@ frame_needed = 0, uses_anonymous_args = 0
+ 198:app/adc_read.c ****     if (out_buf == NULL || buf_len < adc2_num_channels || adc2_num_channels == 0) {
+ 938              		.loc 1 198 5 view .LVU227
+ 939              		.loc 1 198 8 is_stmt 0 view .LVU228
+ 940 0000 48B3     		cbz	r0, .L68
+ 197:app/adc_read.c ****     if (out_buf == NULL || buf_len < adc2_num_channels || adc2_num_channels == 0) {
+ 941              		.loc 1 197 1 discriminator 1 view .LVU229
+ 942 0002 38B5     		push	{r3, r4, r5, lr}
+ 943              	.LCFI29:
+ 944              		.cfi_def_cfa_offset 16
+ 945              		.cfi_offset 3, -16
+ 946              		.cfi_offset 4, -12
+ 947              		.cfi_offset 5, -8
+ 948              		.cfi_offset 14, -4
+ 949 0004 0546     		mov	r5, r0
+ 950              		.loc 1 198 36 discriminator 1 view .LVU230
+ 951 0006 1A4B     		ldr	r3, .L79
+ 952 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 953              		.loc 1 198 25 discriminator 1 view .LVU231
+ 954 000a 8B42     		cmp	r3, r1
+ 955 000c 26D8     		bhi	.L69
+ 956              		.loc 1 198 56 discriminator 2 view .LVU232
+ 957 000e 43B3     		cbz	r3, .L70
+ARM GAS  /tmp/ccG47625.s 			page 22
+
+
+ 199:app/adc_read.c ****         return -1;
+ 200:app/adc_read.c ****     }
+ 201:app/adc_read.c **** 
+ 202:app/adc_read.c ****     if (HAL_ADC_Start(&hadc2) != HAL_OK) return -1;
+ 958              		.loc 1 202 5 is_stmt 1 view .LVU233
+ 959              		.loc 1 202 9 is_stmt 0 view .LVU234
+ 960 0010 1848     		ldr	r0, .L79+4
+ 961              	.LVL60:
+ 962              		.loc 1 202 9 view .LVU235
+ 963 0012 FFF7FEFF 		bl	HAL_ADC_Start
+ 964              	.LVL61:
+ 965              		.loc 1 202 8 view .LVU236
+ 966 0016 0446     		mov	r4, r0
+ 967 0018 30BB     		cbnz	r0, .L76
+ 968              	.L65:
+ 969              	.LVL62:
+ 970              	.LBB9:
+ 203:app/adc_read.c **** 
+ 204:app/adc_read.c ****     for (uint8_t i = 0; i < adc2_num_channels; ++i) {
+ 971              		.loc 1 204 25 is_stmt 1 discriminator 1 view .LVU237
+ 972              		.loc 1 204 27 is_stmt 0 discriminator 1 view .LVU238
+ 973 001a 154B     		ldr	r3, .L79
+ 974 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 975              		.loc 1 204 5 discriminator 1 view .LVU239
+ 976 001e A342     		cmp	r3, r4
+ 977 0020 13D9     		bls	.L77
+ 205:app/adc_read.c ****         if (HAL_ADC_PollForConversion(&hadc2, HAL_MAX_DELAY) != HAL_OK) {
+ 978              		.loc 1 205 9 is_stmt 1 view .LVU240
+ 979              		.loc 1 205 13 is_stmt 0 view .LVU241
+ 980 0022 4FF0FF31 		mov	r1, #-1
+ 981 0026 1348     		ldr	r0, .L79+4
+ 982 0028 FFF7FEFF 		bl	HAL_ADC_PollForConversion
+ 983              	.LVL63:
+ 984              		.loc 1 205 12 view .LVU242
+ 985 002c 38B9     		cbnz	r0, .L78
+ 206:app/adc_read.c ****             HAL_ADC_Stop(&hadc2);
+ 207:app/adc_read.c ****             return -1;
+ 208:app/adc_read.c ****         }
+ 209:app/adc_read.c ****         out_buf[i] = HAL_ADC_GetValue(&hadc2);
+ 986              		.loc 1 209 9 is_stmt 1 discriminator 2 view .LVU243
+ 987              		.loc 1 209 22 is_stmt 0 discriminator 2 view .LVU244
+ 988 002e 1148     		ldr	r0, .L79+4
+ 989 0030 FFF7FEFF 		bl	HAL_ADC_GetValue
+ 990              	.LVL64:
+ 991              		.loc 1 209 20 discriminator 2 view .LVU245
+ 992 0034 45F82400 		str	r0, [r5, r4, lsl #2]
+ 204:app/adc_read.c ****         if (HAL_ADC_PollForConversion(&hadc2, HAL_MAX_DELAY) != HAL_OK) {
+ 993              		.loc 1 204 48 is_stmt 1 discriminator 2 view .LVU246
+ 994 0038 0134     		adds	r4, r4, #1
+ 995              	.LVL65:
+ 204:app/adc_read.c ****         if (HAL_ADC_PollForConversion(&hadc2, HAL_MAX_DELAY) != HAL_OK) {
+ 996              		.loc 1 204 48 is_stmt 0 discriminator 2 view .LVU247
+ 997 003a E4B2     		uxtb	r4, r4
+ 998              	.LVL66:
+ 204:app/adc_read.c ****         if (HAL_ADC_PollForConversion(&hadc2, HAL_MAX_DELAY) != HAL_OK) {
+ 999              		.loc 1 204 48 discriminator 2 view .LVU248
+ 1000 003c EDE7     		b	.L65
+ARM GAS  /tmp/ccG47625.s 			page 23
+
+
+ 1001              	.L78:
+ 206:app/adc_read.c ****             HAL_ADC_Stop(&hadc2);
+ 1002              		.loc 1 206 13 is_stmt 1 view .LVU249
+ 1003 003e 0D48     		ldr	r0, .L79+4
+ 1004 0040 FFF7FEFF 		bl	HAL_ADC_Stop
+ 1005              	.LVL67:
+ 207:app/adc_read.c ****         }
+ 1006              		.loc 1 207 13 view .LVU250
+ 207:app/adc_read.c ****         }
+ 1007              		.loc 1 207 20 is_stmt 0 view .LVU251
+ 1008 0044 4FF0FF30 		mov	r0, #-1
+ 1009 0048 04E0     		b	.L63
+ 1010              	.L77:
+ 1011              	.LBE9:
+ 210:app/adc_read.c ****     }
+ 211:app/adc_read.c **** 
+ 212:app/adc_read.c ****     HAL_ADC_Stop(&hadc2);
+ 1012              		.loc 1 212 5 is_stmt 1 view .LVU252
+ 1013 004a 0A48     		ldr	r0, .L79+4
+ 1014 004c FFF7FEFF 		bl	HAL_ADC_Stop
+ 1015              	.LVL68:
+ 213:app/adc_read.c ****     return adc2_num_channels;
+ 1016              		.loc 1 213 5 view .LVU253
+ 1017              		.loc 1 213 12 is_stmt 0 view .LVU254
+ 1018 0050 074B     		ldr	r3, .L79
+ 1019 0052 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 1020              	.LVL69:
+ 1021              	.L63:
+ 214:app/adc_read.c **** }
+ 1022              		.loc 1 214 1 view .LVU255
+ 1023 0054 38BD     		pop	{r3, r4, r5, pc}
+ 1024              	.LVL70:
+ 1025              	.L68:
+ 1026              	.LCFI30:
+ 1027              		.cfi_def_cfa_offset 0
+ 1028              		.cfi_restore 3
+ 1029              		.cfi_restore 4
+ 1030              		.cfi_restore 5
+ 1031              		.cfi_restore 14
+ 199:app/adc_read.c ****     }
+ 1032              		.loc 1 199 16 view .LVU256
+ 1033 0056 4FF0FF30 		mov	r0, #-1
+ 1034              	.LVL71:
+ 1035              		.loc 1 214 1 view .LVU257
+ 1036 005a 7047     		bx	lr
+ 1037              	.LVL72:
+ 1038              	.L69:
+ 1039              	.LCFI31:
+ 1040              		.cfi_def_cfa_offset 16
+ 1041              		.cfi_offset 3, -16
+ 1042              		.cfi_offset 4, -12
+ 1043              		.cfi_offset 5, -8
+ 1044              		.cfi_offset 14, -4
+ 199:app/adc_read.c ****     }
+ 1045              		.loc 1 199 16 view .LVU258
+ 1046 005c 4FF0FF30 		mov	r0, #-1
+ 1047              	.LVL73:
+ARM GAS  /tmp/ccG47625.s 			page 24
+
+
+ 199:app/adc_read.c ****     }
+ 1048              		.loc 1 199 16 view .LVU259
+ 1049 0060 F8E7     		b	.L63
+ 1050              	.LVL74:
+ 1051              	.L70:
+ 199:app/adc_read.c ****     }
+ 1052              		.loc 1 199 16 view .LVU260
+ 1053 0062 4FF0FF30 		mov	r0, #-1
+ 1054              	.LVL75:
+ 199:app/adc_read.c ****     }
+ 1055              		.loc 1 199 16 view .LVU261
+ 1056 0066 F5E7     		b	.L63
+ 1057              	.LVL76:
+ 1058              	.L76:
+ 202:app/adc_read.c **** 
+ 1059              		.loc 1 202 49 view .LVU262
+ 1060 0068 4FF0FF30 		mov	r0, #-1
+ 1061 006c F2E7     		b	.L63
+ 1062              	.L80:
+ 1063 006e 00BF     		.align	2
+ 1064              	.L79:
+ 1065 0070 00000000 		.word	.LANCHOR4
+ 1066 0074 00000000 		.word	.LANCHOR3
+ 1067              		.cfi_endproc
+ 1068              	.LFE150:
+ 1070              		.section	.text.ADC2_ReadRaw,"ax",%progbits
+ 1071              		.align	1
+ 1072              		.global	ADC2_ReadRaw
+ 1073              		.syntax unified
+ 1074              		.thumb
+ 1075              		.thumb_func
+ 1076              		.fpu fpv5-d16
+ 1078              	ADC2_ReadRaw:
+ 1079              	.LFB151:
+ 215:app/adc_read.c **** 
+ 216:app/adc_read.c **** /* If ADC2 single-channel is used, read the first configured channel */
+ 217:app/adc_read.c **** uint32_t ADC2_ReadRaw(void)
+ 218:app/adc_read.c **** {
+ 1080              		.loc 1 218 1 is_stmt 1 view -0
+ 1081              		.cfi_startproc
+ 1082              		@ args = 0, pretend = 0, frame = 8
+ 1083              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1084 0000 00B5     		push	{lr}
+ 1085              	.LCFI32:
+ 1086              		.cfi_def_cfa_offset 4
+ 1087              		.cfi_offset 14, -4
+ 1088 0002 83B0     		sub	sp, sp, #12
+ 1089              	.LCFI33:
+ 1090              		.cfi_def_cfa_offset 16
+ 219:app/adc_read.c ****     uint32_t value = 0;
+ 1091              		.loc 1 219 5 view .LVU264
+ 1092              		.loc 1 219 14 is_stmt 0 view .LVU265
+ 1093 0004 0023     		movs	r3, #0
+ 1094 0006 0193     		str	r3, [sp, #4]
+ 220:app/adc_read.c ****     if (ADC2_ReadMulti(&value, 1) > 0) {
+ 1095              		.loc 1 220 5 is_stmt 1 view .LVU266
+ 1096              		.loc 1 220 9 is_stmt 0 view .LVU267
+ARM GAS  /tmp/ccG47625.s 			page 25
+
+
+ 1097 0008 0121     		movs	r1, #1
+ 1098 000a 01A8     		add	r0, sp, #4
+ 1099 000c FFF7FEFF 		bl	ADC2_ReadMulti
+ 1100              	.LVL77:
+ 1101              		.loc 1 220 8 view .LVU268
+ 1102 0010 0028     		cmp	r0, #0
+ 1103 0012 03DC     		bgt	.L85
+ 221:app/adc_read.c ****         return value;
+ 222:app/adc_read.c ****     }
+ 223:app/adc_read.c ****     return 0;
+ 1104              		.loc 1 223 12 view .LVU269
+ 1105 0014 0020     		movs	r0, #0
+ 1106              	.L81:
+ 224:app/adc_read.c **** }
+ 1107              		.loc 1 224 1 view .LVU270
+ 1108 0016 03B0     		add	sp, sp, #12
+ 1109              	.LCFI34:
+ 1110              		.cfi_remember_state
+ 1111              		.cfi_def_cfa_offset 4
+ 1112              		@ sp needed
+ 1113 0018 5DF804FB 		ldr	pc, [sp], #4
+ 1114              	.L85:
+ 1115              	.LCFI35:
+ 1116              		.cfi_restore_state
+ 221:app/adc_read.c ****         return value;
+ 1117              		.loc 1 221 9 is_stmt 1 view .LVU271
+ 221:app/adc_read.c ****         return value;
+ 1118              		.loc 1 221 16 is_stmt 0 view .LVU272
+ 1119 001c 0198     		ldr	r0, [sp, #4]
+ 1120 001e FAE7     		b	.L81
+ 1121              		.cfi_endproc
+ 1122              	.LFE151:
+ 1124              		.section	.text.ADC2_ReadVoltage,"ax",%progbits
+ 1125              		.align	1
+ 1126              		.global	ADC2_ReadVoltage
+ 1127              		.syntax unified
+ 1128              		.thumb
+ 1129              		.thumb_func
+ 1130              		.fpu fpv5-d16
+ 1132              	ADC2_ReadVoltage:
+ 1133              	.LVL78:
+ 1134              	.LFB152:
+ 225:app/adc_read.c **** 
+ 226:app/adc_read.c **** float ADC2_ReadVoltage(float vref)
+ 227:app/adc_read.c **** {
+ 1135              		.loc 1 227 1 is_stmt 1 view -0
+ 1136              		.cfi_startproc
+ 1137              		@ args = 0, pretend = 0, frame = 0
+ 1138              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1139              		.loc 1 227 1 is_stmt 0 view .LVU274
+ 1140 0000 08B5     		push	{r3, lr}
+ 1141              	.LCFI36:
+ 1142              		.cfi_def_cfa_offset 8
+ 1143              		.cfi_offset 3, -8
+ 1144              		.cfi_offset 14, -4
+ 1145 0002 2DED028B 		vpush.64	{d8}
+ 1146              	.LCFI37:
+ARM GAS  /tmp/ccG47625.s 			page 26
+
+
+ 1147              		.cfi_def_cfa_offset 16
+ 1148              		.cfi_offset 80, -16
+ 1149              		.cfi_offset 81, -12
+ 1150 0006 B0EE408A 		vmov.f32	s16, s0
+ 228:app/adc_read.c ****     uint32_t raw = ADC2_ReadRaw();
+ 1151              		.loc 1 228 5 is_stmt 1 view .LVU275
+ 1152              		.loc 1 228 20 is_stmt 0 view .LVU276
+ 1153 000a FFF7FEFF 		bl	ADC2_ReadRaw
+ 1154              	.LVL79:
+ 1155              		.loc 1 228 20 view .LVU277
+ 1156 000e 07EE900A 		vmov	s15, r0	@ int
+ 1157              	.LVL80:
+ 229:app/adc_read.c ****     return ((float)raw * vref) / 4095.0f;
+ 1158              		.loc 1 229 5 is_stmt 1 view .LVU278
+ 1159              		.loc 1 229 13 is_stmt 0 view .LVU279
+ 1160 0012 F8EE677A 		vcvt.f32.u32	s15, s15
+ 1161              		.loc 1 229 24 view .LVU280
+ 1162 0016 27EE880A 		vmul.f32	s0, s15, s16
+ 230:app/adc_read.c **** }
+ 1163              		.loc 1 230 1 view .LVU281
+ 1164 001a DFED037A 		vldr.32	s15, .L88
+ 1165 001e 80EE270A 		vdiv.f32	s0, s0, s15
+ 1166 0022 BDEC028B 		vldm	sp!, {d8}
+ 1167              	.LCFI38:
+ 1168              		.cfi_restore 80
+ 1169              		.cfi_restore 81
+ 1170              		.cfi_def_cfa_offset 8
+ 1171              	.LVL81:
+ 1172              		.loc 1 230 1 view .LVU282
+ 1173 0026 08BD     		pop	{r3, pc}
+ 1174              	.L89:
+ 1175              		.align	2
+ 1176              	.L88:
+ 1177 0028 00F07F45 		.word	1166012416
+ 1178              		.cfi_endproc
+ 1179              	.LFE152:
+ 1181              		.section	.bss.adc1_channels,"aw",%nobits
+ 1182              		.align	2
+ 1183              		.set	.LANCHOR1,. + 0
+ 1186              	adc1_channels:
+ 1187 0000 00000000 		.space	64
+ 1187      00000000 
+ 1187      00000000 
+ 1187      00000000 
+ 1187      00000000 
+ 1188              		.section	.bss.adc1_num_channels,"aw",%nobits
+ 1189              		.set	.LANCHOR2,. + 0
+ 1192              	adc1_num_channels:
+ 1193 0000 00       		.space	1
+ 1194              		.section	.bss.adc2_channels,"aw",%nobits
+ 1195              		.align	2
+ 1196              		.set	.LANCHOR5,. + 0
+ 1199              	adc2_channels:
+ 1200 0000 00000000 		.space	64
+ 1200      00000000 
+ 1200      00000000 
+ 1200      00000000 
+ARM GAS  /tmp/ccG47625.s 			page 27
+
+
+ 1200      00000000 
+ 1201              		.section	.bss.adc2_num_channels,"aw",%nobits
+ 1202              		.set	.LANCHOR4,. + 0
+ 1205              	adc2_num_channels:
+ 1206 0000 00       		.space	1
+ 1207              		.section	.bss.hadc1,"aw",%nobits
+ 1208              		.align	2
+ 1209              		.set	.LANCHOR0,. + 0
+ 1212              	hadc1:
+ 1213 0000 00000000 		.space	72
+ 1213      00000000 
+ 1213      00000000 
+ 1213      00000000 
+ 1213      00000000 
+ 1214              		.section	.bss.hadc2,"aw",%nobits
+ 1215              		.align	2
+ 1216              		.set	.LANCHOR3,. + 0
+ 1219              	hadc2:
+ 1220 0000 00000000 		.space	72
+ 1220      00000000 
+ 1220      00000000 
+ 1220      00000000 
+ 1220      00000000 
+ 1221              		.text
+ 1222              	.Letext0:
+ 1223              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 1224              		.file 3 "Drivers/CMSIS/Device/ST/STM32F7xx/Include/stm32f767xx.h"
+ 1225              		.file 4 "Drivers/CMSIS/Device/ST/STM32F7xx/Include/stm32f7xx.h"
+ 1226              		.file 5 "Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_def.h"
+ 1227              		.file 6 "Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_gpio.h"
+ 1228              		.file 7 "Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_dma.h"
+ 1229              		.file 8 "Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_adc.h"
+ 1230              		.file 9 "<built-in>"
+ARM GAS  /tmp/ccG47625.s 			page 28
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 adc_read.c
+     /tmp/ccG47625.s:17     .text.ADC_CommonInit:0000000000000000 $t
+     /tmp/ccG47625.s:24     .text.ADC_CommonInit:0000000000000000 ADC_CommonInit
+     /tmp/ccG47625.s:78     .text.ADC_CommonInit:0000000000000028 $d
+     /tmp/ccG47625.s:83     .text.ADC_ConfigChannels:0000000000000000 $t
+     /tmp/ccG47625.s:89     .text.ADC_ConfigChannels:0000000000000000 ADC_ConfigChannels
+     /tmp/ccG47625.s:186    .text.ADC1_Init:0000000000000000 $t
+     /tmp/ccG47625.s:193    .text.ADC1_Init:0000000000000000 ADC1_Init
+     /tmp/ccG47625.s:318    .text.ADC1_Init:0000000000000080 $d
+     /tmp/ccG47625.s:328    .text.ADC1_InitMulti:0000000000000000 $t
+     /tmp/ccG47625.s:335    .text.ADC1_InitMulti:0000000000000000 ADC1_InitMulti
+     /tmp/ccG47625.s:448    .text.ADC1_InitMulti:0000000000000064 $d
+     /tmp/ccG47625.s:457    .text.ADC1_ReadMulti:0000000000000000 $t
+     /tmp/ccG47625.s:464    .text.ADC1_ReadMulti:0000000000000000 ADC1_ReadMulti
+     /tmp/ccG47625.s:601    .text.ADC1_ReadMulti:0000000000000070 $d
+     /tmp/ccG47625.s:607    .text.ADC1_ReadRaw:0000000000000000 $t
+     /tmp/ccG47625.s:614    .text.ADC1_ReadRaw:0000000000000000 ADC1_ReadRaw
+     /tmp/ccG47625.s:661    .text.ADC1_ReadVoltage:0000000000000000 $t
+     /tmp/ccG47625.s:668    .text.ADC1_ReadVoltage:0000000000000000 ADC1_ReadVoltage
+     /tmp/ccG47625.s:713    .text.ADC1_ReadVoltage:0000000000000028 $d
+     /tmp/ccG47625.s:718    .text.ADC2_Init:0000000000000000 $t
+     /tmp/ccG47625.s:725    .text.ADC2_Init:0000000000000000 ADC2_Init
+     /tmp/ccG47625.s:787    .text.ADC2_Init:0000000000000038 $d
+     /tmp/ccG47625.s:795    .text.ADC2_InitMulti:0000000000000000 $t
+     /tmp/ccG47625.s:802    .text.ADC2_InitMulti:0000000000000000 ADC2_InitMulti
+     /tmp/ccG47625.s:915    .text.ADC2_InitMulti:0000000000000064 $d
+     /tmp/ccG47625.s:924    .text.ADC2_ReadMulti:0000000000000000 $t
+     /tmp/ccG47625.s:931    .text.ADC2_ReadMulti:0000000000000000 ADC2_ReadMulti
+     /tmp/ccG47625.s:1065   .text.ADC2_ReadMulti:0000000000000070 $d
+     /tmp/ccG47625.s:1071   .text.ADC2_ReadRaw:0000000000000000 $t
+     /tmp/ccG47625.s:1078   .text.ADC2_ReadRaw:0000000000000000 ADC2_ReadRaw
+     /tmp/ccG47625.s:1125   .text.ADC2_ReadVoltage:0000000000000000 $t
+     /tmp/ccG47625.s:1132   .text.ADC2_ReadVoltage:0000000000000000 ADC2_ReadVoltage
+     /tmp/ccG47625.s:1177   .text.ADC2_ReadVoltage:0000000000000028 $d
+     /tmp/ccG47625.s:1182   .bss.adc1_channels:0000000000000000 $d
+     /tmp/ccG47625.s:1186   .bss.adc1_channels:0000000000000000 adc1_channels
+     /tmp/ccG47625.s:1192   .bss.adc1_num_channels:0000000000000000 adc1_num_channels
+     /tmp/ccG47625.s:1193   .bss.adc1_num_channels:0000000000000000 $d
+     /tmp/ccG47625.s:1195   .bss.adc2_channels:0000000000000000 $d
+     /tmp/ccG47625.s:1199   .bss.adc2_channels:0000000000000000 adc2_channels
+     /tmp/ccG47625.s:1205   .bss.adc2_num_channels:0000000000000000 adc2_num_channels
+     /tmp/ccG47625.s:1206   .bss.adc2_num_channels:0000000000000000 $d
+     /tmp/ccG47625.s:1208   .bss.hadc1:0000000000000000 $d
+     /tmp/ccG47625.s:1212   .bss.hadc1:0000000000000000 hadc1
+     /tmp/ccG47625.s:1215   .bss.hadc2:0000000000000000 $d
+     /tmp/ccG47625.s:1219   .bss.hadc2:0000000000000000 hadc2
+
+UNDEFINED SYMBOLS
+HAL_ADC_ConfigChannel
+HAL_GPIO_Init
+HAL_ADC_Init
+memcpy
+HAL_ADC_Start
+HAL_ADC_PollForConversion
+HAL_ADC_GetValue
+HAL_ADC_Stop
+ARM GAS  /tmp/ccG47625.s 			page 29
+
+

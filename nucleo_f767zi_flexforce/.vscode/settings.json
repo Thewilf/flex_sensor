@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "data_packing.h": "c",
+        "chrono": "cpp"
+    }
+}
